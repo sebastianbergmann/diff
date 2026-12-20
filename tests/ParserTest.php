@@ -52,6 +52,40 @@ final class ParserTest extends TestCase
         ];
     }
 
+    /**
+     * @return non-empty-array<non-empty-string, array{0: non-empty-string, 1: non-empty-string, 2: non-empty-string}>
+     */
+    public static function fileNameProvider(): array
+    {
+        return [
+            'UTF-8 character with byte 0x85' => [
+                "--- a/\u{5167}\u{5BB9}.txt\n+++ b/\u{5167}\u{5BB9}.txt\n",
+                "a/\u{5167}\u{5BB9}.txt",
+                "b/\u{5167}\u{5BB9}.txt",
+            ],
+            'UTF-8 character with byte 0x85, followed by timestamp' => [
+                "--- a/\u{5167}\u{5BB9}.txt\t2026-01-01 00:00:00.000000000 +0000\n+++ b/\u{5167}\u{5BB9}.txt\t2026-01-01 00:00:01.000000000 +0000\n",
+                "a/\u{5167}\u{5BB9}.txt",
+                "b/\u{5167}\u{5BB9}.txt",
+            ],
+            'UTF-8 character with byte 0x85, quoted' => [
+                "--- \"a/\u{5167}\u{5BB9}.txt\"\n+++ \"b/\u{5167}\u{5BB9}.txt\"\n",
+                "a/\u{5167}\u{5BB9}.txt",
+                "b/\u{5167}\u{5BB9}.txt",
+            ],
+            'byte 0x85 in encoding other than UTF-8' => [
+                "--- a/foo\x85bar.txt\n+++ b/foo\x85bar.txt\n",
+                "a/foo\x85bar.txt",
+                "b/foo\x85bar.txt",
+            ],
+            'byte 0xA0 at start in encoding other than UTF-8' => [
+                "--- \xA0foo.txt\n+++ \xA0bar.txt\n",
+                "\xA0foo.txt",
+                "\xA0bar.txt",
+            ],
+        ];
+    }
+
     protected function setUp(): void
     {
         $this->parser = new Parser;
@@ -134,6 +168,16 @@ PATCH;
 
         $this->assertEquals('a/Foo Bar.txt', $diffs[0]->from());
         $this->assertEquals('b/Foo Bar.txt', $diffs[0]->to());
+    }
+
+    #[DataProvider('fileNameProvider')]
+    public function testParseDoesNotTruncateFileNames(string $header, string $from, string $to): void
+    {
+        $diffs = $this->parser->parse($header . "@@ -1 +1 @@\n-x\n+y\n");
+
+        $this->assertCount(1, $diffs);
+        $this->assertSame($from, $diffs[0]->from());
+        $this->assertSame($to, $diffs[0]->to());
     }
 
     public function testParseWithRemovedLines(): void
