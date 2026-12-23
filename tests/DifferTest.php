@@ -150,6 +150,16 @@ final class DifferTest extends TestCase
                 ['x' => 'y', 'a' => 'b'],
                 ['z' => 'x', 'c' => 'd'],
             ],
+            'common suffix retains its order across different keys' => [
+                [
+                    ['old', Differ::REMOVED],
+                    ['new', Differ::ADDED],
+                    ['first', Differ::OLD],
+                    ['second', Differ::OLD],
+                ],
+                ['old', 'a' => 'first', 42 => 'second'],
+                ['new', 7 => 'first', 'b' => 'second'],
+            ],
             'test line diff detection' => [
                 [
                     [

@@ -79,8 +79,9 @@ final class Differ
             $diff[] = $entry;
         }
 
-        foreach ($end as $token) {
-            $diff[] = [$token, self::OLD];
+        for ($i = count($end) - 1; $i >= 0; $i--) {
+            /** @phpstan-ignore offsetAccess.notFound */
+            $diff[] = [$end[$i], self::OLD];
         }
 
         if ($this->detectUnmatchedLineEndings($diff)) {
@@ -167,7 +168,7 @@ final class Differ
      * @param array<int|string, int|string> $from
      * @param array<int|string, int|string> $to
      *
-     * @return array{0: array<int|string, int|string>, 1: array<int|string, int|string>, 2: array<int|string, int|string>, 3: array<int|string, int|string>}
+     * @return array{0: array<int|string, int|string>, 1: array<int|string, int|string>, 2: array<int|string, int|string>, 3: list<int|string>}
      */
     private static function getArrayDiffParted(array &$from, array &$to): array
     {
@@ -204,7 +205,7 @@ final class Differ
             prev($to);
 
             /** @phpstan-ignore offsetAccess.notFound */
-            $end = [$fromK => $from[$fromK]] + $end;
+            $end[] = $from[$fromK];
             unset($from[$fromK], $to[$toK]);
         } while (true);
 
