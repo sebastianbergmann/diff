@@ -2,6 +2,12 @@
 
 All notable changes are documented in this file using the [Keep a CHANGELOG](http://keepachangelog.com/) principles.
 
+## [9.0.3] - 2026-MM-DD
+
+### Changed
+
+* [#355](https://github.com/sebastianbergmann/diff/pull/355): Improve performance of `Differ` for inputs with a large common suffix
+
 ## [9.0.2] - 2026-12-20
 
 ### Fixed
@@ -232,6 +238,7 @@ All notable changes are documented in this file using the [Keep a CHANGELOG](htt
 
 * This component is no longer supported on PHP 5.6
 
+[9.0.3]: https://github.com/sebastianbergmann/diff/compare/9.0.2...main
 [9.0.2]: https://github.com/sebastianbergmann/diff/compare/9.0.1...9.0.2
 [9.0.1]: https://github.com/sebastianbergmann/diff/compare/9.0.0...9.0.1
 [9.0.0]: https://github.com/sebastianbergmann/diff/compare/8.3.0...9.0.0
