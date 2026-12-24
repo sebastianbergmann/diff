@@ -12,6 +12,7 @@ namespace SebastianBergmann\Diff;
 use const PREG_SPLIT_DELIM_CAPTURE;
 use const PREG_SPLIT_NO_EMPTY;
 use function array_any;
+use function array_reverse;
 use function array_unshift;
 use function array_values;
 use function count;
@@ -79,9 +80,8 @@ final class Differ
             $diff[] = $entry;
         }
 
-        for ($i = count($end) - 1; $i >= 0; $i--) {
-            /** @phpstan-ignore offsetAccess.notFound */
-            $diff[] = [$end[$i], self::OLD];
+        foreach ($end as $token) {
+            $diff[] = [$token, self::OLD];
         }
 
         if ($this->detectUnmatchedLineEndings($diff)) {
@@ -209,6 +209,6 @@ final class Differ
             unset($from[$fromK], $to[$toK]);
         } while (true);
 
-        return [$from, $to, $start, $end];
+        return [$from, $to, $start, array_reverse($end)];
     }
 }
