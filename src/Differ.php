@@ -23,6 +23,7 @@ use function key;
 use function preg_split;
 use function prev;
 use function reset;
+use function str_contains;
 use function str_ends_with;
 use function substr;
 use SebastianBergmann\Diff\Output\DiffOutputBuilderInterface;
@@ -60,6 +61,10 @@ final class Differ
      */
     public function diffToArray(array|string $from, array|string $to): array
     {
+        // Without a carriage return, LF is the only detectable line ending.
+        $checkLineEndings = !is_string($from) || !is_string($to) ||
+                            str_contains($from, "\r") || str_contains($to, "\r");
+
         if (is_string($from)) {
             $from = $this->splitStringByLines($from);
         }
@@ -84,7 +89,7 @@ final class Differ
             $diff[] = [$token, self::OLD];
         }
 
-        if ($this->detectUnmatchedLineEndings($diff)) {
+        if ($checkLineEndings && $this->detectUnmatchedLineEndings($diff)) {
             array_unshift($diff, ["#Warning: Strings contain different line endings!\n", self::DIFF_LINE_END_WARNING]);
         }
 

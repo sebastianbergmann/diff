@@ -160,6 +160,33 @@ final class DifferTest extends TestCase
                 ['old', 'a' => 'first', 42 => 'second'],
                 ['new', 7 => 'first', 'b' => 'second'],
             ],
+            'LF only with a missing final newline' => [
+                [
+                    ["first\n", Differ::OLD],
+                    ["last\n", Differ::REMOVED],
+                    ['last', Differ::ADDED],
+                ],
+                "first\nlast\n",
+                "first\nlast",
+            ],
+            'CRLF only in the second string' => [
+                [
+                    ["#Warning: Strings contain different line endings!\n", Differ::DIFF_LINE_END_WARNING],
+                    ["a\n", Differ::REMOVED],
+                    ["a\r\n", Differ::ADDED],
+                ],
+                "a\n",
+                "a\r\n",
+            ],
+            'different line endings in string and array inputs' => [
+                [
+                    ["#Warning: Strings contain different line endings!\n", Differ::DIFF_LINE_END_WARNING],
+                    ["a\n", Differ::REMOVED],
+                    ["a\r\n", Differ::ADDED],
+                ],
+                "a\n",
+                ["a\r\n"],
+            ],
             'test line diff detection' => [
                 [
                     [
