@@ -78,6 +78,14 @@ final class MyersDiffTest extends TestCase
         );
     }
 
+    public function testSingleTokenReplacementUsesStrictComparison(): void
+    {
+        $this->assertSame(
+            [[1, Differ::REMOVED], ['1', Differ::ADDED]],
+            (new MyersDiff)->calculate([1], ['1']),
+        );
+    }
+
     public function testSingleSubstitutionInMiddle(): void
     {
         $result = (new MyersDiff)->calculate(['a', 'b', 'c'], ['a', 'd', 'c']);

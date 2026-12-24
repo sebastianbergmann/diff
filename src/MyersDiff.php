@@ -34,6 +34,10 @@ final readonly class MyersDiff
      */
     public function calculate(array $from, array $to): array
     {
+        if (count($from) === 1 && count($to) === 1 && $from[0] !== $to[0]) {
+            return [[$from[0], Differ::REMOVED], [$to[0], Differ::ADDED]];
+        }
+
         $diff = [];
 
         $this->diffRange($from, 0, count($from), $to, 0, count($to), $diff);
