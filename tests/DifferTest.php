@@ -95,6 +95,24 @@ final class DifferTest extends TestCase
                 'abcdde',
                 'abcde',
             ],
+            'insertion between a common prefix and suffix' => [
+                [
+                    ['a', Differ::OLD],
+                    ['b', Differ::ADDED],
+                    ['c', Differ::OLD],
+                    ['d', Differ::OLD],
+                ],
+                ['a', 'c', 'd'],
+                ['a', 'b', 'c', 'd'],
+            ],
+            'repeated suffix does not overlap the common prefix' => [
+                [
+                    ['a', Differ::OLD],
+                    ['a', Differ::REMOVED],
+                ],
+                ['a', 'a'],
+                ['a'],
+            ],
             'same start' => [
                 [
                     [17, Differ::OLD],

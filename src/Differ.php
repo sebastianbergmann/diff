@@ -12,7 +12,9 @@ namespace SebastianBergmann\Diff;
 use const PREG_SPLIT_DELIM_CAPTURE;
 use const PREG_SPLIT_NO_EMPTY;
 use function array_any;
+use function array_is_list;
 use function array_reverse;
+use function array_slice;
 use function array_unshift;
 use function array_values;
 use function count;
@@ -172,6 +174,30 @@ final class Differ
      */
     private static function getArrayDiffParted(array &$from, array &$to): array
     {
+        if (array_is_list($from) && array_is_list($to)) {
+            $prefixLength = 0;
+            $fromEnd      = count($from);
+            $toEnd        = count($to);
+
+            /** @phpstan-ignore offsetAccess.notFound, offsetAccess.notFound */
+            while ($prefixLength < $fromEnd && $prefixLength < $toEnd && $from[$prefixLength] === $to[$prefixLength]) {
+                $prefixLength++;
+            }
+
+            /** @phpstan-ignore offsetAccess.notFound, offsetAccess.notFound */
+            while ($fromEnd > $prefixLength && $toEnd > $prefixLength && $from[$fromEnd - 1] === $to[$toEnd - 1]) {
+                $fromEnd--;
+                $toEnd--;
+            }
+
+            return [
+                array_slice($from, $prefixLength, $fromEnd - $prefixLength),
+                array_slice($to, $prefixLength, $toEnd - $prefixLength),
+                array_slice($from, 0, $prefixLength),
+                array_slice($from, $fromEnd),
+            ];
+        }
+
         $start = [];
         $end   = [];
 
