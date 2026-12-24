@@ -160,6 +160,35 @@ final class DifferTest extends TestCase
                 ['old', 'a' => 'first', 42 => 'second'],
                 ['new', 7 => 'first', 'b' => 'second'],
             ],
+            'common prefix and suffix supply both line endings' => [
+                [
+                    ["first\n", Differ::OLD],
+                    ["old\r\n", Differ::REMOVED],
+                    ["new\n", Differ::ADDED],
+                    ["last\r\n", Differ::OLD],
+                ],
+                "first\nold\r\nlast\r\n",
+                "first\nnew\nlast\r\n",
+            ],
+            'inserted line introduces a different line ending' => [
+                [
+                    ["#Warning: Strings contain different line endings!\n", Differ::DIFF_LINE_END_WARNING],
+                    ["first\n", Differ::OLD],
+                    ["added\r\n", Differ::ADDED],
+                ],
+                "first\n",
+                "first\nadded\r\n",
+            ],
+            'different order of line endings in changed lines' => [
+                [
+                    ["a\n", Differ::REMOVED],
+                    ["b\r\n", Differ::REMOVED],
+                    ["c\r\n", Differ::ADDED],
+                    ["d\n", Differ::ADDED],
+                ],
+                "a\nb\r\n",
+                "c\r\nd\n",
+            ],
             'test line diff detection' => [
                 [
                     [

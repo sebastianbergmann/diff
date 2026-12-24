@@ -11,7 +11,6 @@ namespace SebastianBergmann\Diff;
 
 use const PREG_SPLIT_DELIM_CAPTURE;
 use const PREG_SPLIT_NO_EMPTY;
-use function array_any;
 use function array_reverse;
 use function array_unshift;
 use function array_values;
@@ -84,7 +83,7 @@ final class Differ
             $diff[] = [$token, self::OLD];
         }
 
-        if ($this->detectUnmatchedLineEndings($diff)) {
+        if ($this->detectUnmatchedLineEndings($diff, count($start), count($diff) - count($end))) {
             array_unshift($diff, ["#Warning: Strings contain different line endings!\n", self::DIFF_LINE_END_WARNING]);
         }
 
@@ -108,18 +107,17 @@ final class Differ
     /**
      * @param list<array{0: mixed, 1: int}> $diff
      */
-    private function detectUnmatchedLineEndings(array $diff): bool
+    private function detectUnmatchedLineEndings(array $diff, int $start, int $end): bool
     {
-        $newLineBreaks = ['' => true];
-        $oldLineBreaks = ['' => true];
+        // Keep the keys in a fixed order so that the sets can be compared strictly.
+        $empty         = ['' => true, "\r" => false, "\n" => false, "\r\n" => false];
+        $oldLineBreaks = $newLineBreaks = $empty;
 
-        foreach ($diff as $entry) {
-            if (self::OLD === $entry[1]) {
-                /** @phpstan-ignore argument.type */
-                $ln                 = $this->getLinebreak($entry[0]);
-                $oldLineBreaks[$ln] = true;
-                $newLineBreaks[$ln] = true;
-            } elseif (self::ADDED === $entry[1]) {
+        for ($i = $start; $i < $end; $i++) {
+            /** @phpstan-ignore offsetAccess.notFound */
+            $entry = $diff[$i];
+
+            if (self::ADDED === $entry[1]) {
                 /** @phpstan-ignore argument.type */
                 $newLineBreaks[$this->getLinebreak($entry[0])] = true;
             } elseif (self::REMOVED === $entry[1]) {
@@ -128,17 +126,28 @@ final class Differ
             }
         }
 
-        // if either input or output is a single line without breaks than no warning should be raised
-        if (count($newLineBreaks) === 1 || count($oldLineBreaks) === 1) {
+        // Common lines can eliminate a difference but cannot introduce one.
+        if ($oldLineBreaks === $newLineBreaks) {
             return false;
         }
 
-        // two-way compare
-        if (array_any($newLineBreaks, static fn (bool $set, string $break) => !isset($oldLineBreaks[$break]))) {
-            return true;
+        foreach ($diff as $entry) {
+            if (self::OLD !== $entry[1]) {
+                continue;
+            }
+
+            /** @phpstan-ignore argument.type */
+            $ln                 = $this->getLinebreak($entry[0]);
+            $oldLineBreaks[$ln] = true;
+            $newLineBreaks[$ln] = true;
+
+            if ($oldLineBreaks === $newLineBreaks) {
+                return false;
+            }
         }
 
-        return array_any($oldLineBreaks, static fn (bool $set, string $break) => !isset($newLineBreaks[$break]));
+        // Suppress the warning if either input has no line breaks.
+        return $oldLineBreaks !== $empty && $newLineBreaks !== $empty;
     }
 
     private function getLinebreak(int|string $line): string
