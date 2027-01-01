@@ -18,12 +18,20 @@ final class ConfigurationException extends InvalidArgumentException implements E
 {
     public function __construct(string $option, string $expected, mixed $value, int $code = 0, ?\Exception $previous = null)
     {
+        if (is_object($value)) {
+            $actual = $value::class;
+        } elseif (null === $value) {
+            $actual = '<null>';
+        } else {
+            $actual = gettype($value) . '#' . $value;
+        }
+
         parent::__construct(
             sprintf(
                 'Option "%s" must be %s, got "%s".',
                 $option,
                 $expected,
-                is_object($value) ? $value::class : (null === $value ? '<null>' : gettype($value) . '#' . $value),
+                $actual,
             ),
             $code,
             $previous,

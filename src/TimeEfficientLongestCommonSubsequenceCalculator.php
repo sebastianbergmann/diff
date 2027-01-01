@@ -36,11 +36,14 @@ final class TimeEfficientLongestCommonSubsequenceCalculator implements LongestCo
 
         for ($i = 1; $i <= $fromLength; $i++) {
             for ($j = 1; $j <= $toLength; $j++) {
-                $o = ($j * $width) + $i;
+                $o           = ($j * $width) + $i;
+                $firstOrLast = 0;
+
+                if ($from[$i - 1] === $to[$j - 1]) {
+                    $firstOrLast = $matrix[$o - $width - 1] + 1;
+                }
 
                 // don't use max() to avoid function call overhead
-                $firstOrLast = $from[$i - 1] === $to[$j - 1] ? $matrix[$o - $width - 1] + 1 : 0;
-
                 if ($matrix[$o - 1] > $matrix[$o - $width]) {
                     if ($firstOrLast > $matrix[$o - 1]) {
                         $matrix[$o] = $firstOrLast;

@@ -109,10 +109,23 @@ abstract class LongestCommonSubsequenceTestCase extends TestCase
         $this->assertSame($expected, $common);
 
         foreach ($this->stressSizes as $size) {
-            $from     = $size < 2 ? [1] : range(1, $size + 1, 2);
-            $to       = $size < 3 ? [1] : range(1, $size + 1, 3);
-            $expected = $size < 6 ? [1] : range(1, $size + 1, 6);
-            $common   = $this->implementation->calculate($from, $to);
+            $from     = [1];
+            $to       = [1];
+            $expected = [1];
+
+            if ($size >= 2) {
+                $from = range(1, $size + 1, 2);
+            }
+
+            if ($size >= 3) {
+                $to = range(1, $size + 1, 3);
+            }
+
+            if ($size >= 6) {
+                $expected = range(1, $size + 1, 6);
+            }
+
+            $common = $this->implementation->calculate($from, $to);
 
             $this->assertSame($expected, $common);
         }

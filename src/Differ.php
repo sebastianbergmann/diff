@@ -139,7 +139,11 @@ final class Differ
 
     private function calculateEstimatedFootprint(array $from, array $to): int
     {
-        $itemSize = PHP_INT_SIZE === 4 ? 76 : 144;
+        $itemSize = 144;
+
+        if (PHP_INT_SIZE === 4) {
+            $itemSize = 76;
+        }
 
         return $itemSize * min(count($from), count($to)) ** 2;
     }

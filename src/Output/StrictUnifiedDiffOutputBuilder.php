@@ -79,12 +79,24 @@ final class StrictUnifiedDiffOutputBuilder implements DiffOutputBuilderInterface
         $this->assertStringOrNull($options, 'fromFileDate');
         $this->assertStringOrNull($options, 'toFileDate');
 
+        $fromFileDate = '';
+
+        if (null !== $options['fromFileDate']) {
+            $fromFileDate = "\t" . $options['fromFileDate'];
+        }
+
+        $toFileDate = '';
+
+        if (null !== $options['toFileDate']) {
+            $toFileDate = "\t" . $options['toFileDate'];
+        }
+
         $this->header = sprintf(
             "--- %s%s\n+++ %s%s\n",
             $options['fromFile'],
-            null === $options['fromFileDate'] ? '' : "\t" . $options['fromFileDate'],
+            $fromFileDate,
             $options['toFile'],
-            null === $options['toFileDate'] ? '' : "\t" . $options['toFileDate'],
+            $toFileDate,
         );
 
         $this->collapseRanges      = $options['collapseRanges'];
@@ -122,9 +134,11 @@ final class StrictUnifiedDiffOutputBuilder implements DiffOutputBuilderInterface
         // This might happen when both the `from` and `to` do not have a trailing linebreak
         $last = substr($diff, -1);
 
-        return "\n" !== $last && "\r" !== $last
-            ? $diff . "\n"
-            : $diff;
+        if ("\n" !== $last && "\r" !== $last) {
+            return $diff . "\n";
+        }
+
+        return $diff;
     }
 
     private function writeDiffHunks(mixed $output, array $diff): void
@@ -183,9 +197,11 @@ final class StrictUnifiedDiffOutputBuilder implements DiffOutputBuilderInterface
                 $fromRange++;
 
                 if ($sameCount === $cutOff) {
-                    $contextStartOffset = ($hunkCapture - $this->contextLines) < 0
-                        ? $hunkCapture
-                        : $this->contextLines;
+                    $contextStartOffset = $this->contextLines;
+
+                    if ($hunkCapture - $this->contextLines < 0) {
+                        $contextStartOffset = $hunkCapture;
+                    }
 
                     // note: $contextEndOffset = $this->contextLines;
                     //
@@ -247,9 +263,11 @@ final class StrictUnifiedDiffOutputBuilder implements DiffOutputBuilderInterface
         // we end here when cutoff (commonLineThreshold) was not reached, but we were capturing a hunk,
         // do not render hunk till end automatically because the number of context lines might be less than the commonLineThreshold
 
-        $contextStartOffset = $hunkCapture - $this->contextLines < 0
-            ? $hunkCapture
-            : $this->contextLines;
+        $contextStartOffset = $this->contextLines;
+
+        if ($hunkCapture - $this->contextLines < 0) {
+            $contextStartOffset = $hunkCapture;
+        }
 
         // prevent trying to write out more common lines than there are in the diff _and_
         // do not write more than configured through the context lines

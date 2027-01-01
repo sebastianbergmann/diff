@@ -21,13 +21,18 @@ final class FileUtils
         $content = @file_get_contents($file);
 
         if (false === $content) {
-            $error = error_get_last();
+            $error  = error_get_last();
+            $reason = '';
+
+            if ($error !== null) {
+                $reason = ' ' . $error['message'];
+            }
 
             throw new RuntimeException(
                 sprintf(
                     'Failed to read content of file "%s".%s',
                     $file,
-                    $error !== null ? ' ' . $error['message'] : '',
+                    $reason,
                 ),
             );
         }

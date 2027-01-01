@@ -50,7 +50,11 @@ final class Parser
 
         for ($i = 0; $i < $lineCount; $i++) {
             if ($fromLinesLeft > 0 || $toLinesLeft > 0) {
-                $marker = $lines[$i] === '' ? ' ' : $lines[$i][0];
+                $marker = ' ';
+
+                if ($lines[$i] !== '') {
+                    $marker = $lines[$i][0];
+                }
 
                 if ($marker === ' ' || $marker === '+' || $marker === '-' || $marker === '\\') {
                     $collected[] = $lines[$i];
@@ -71,8 +75,8 @@ final class Parser
             }
 
             if (preg_match(self::CHUNK_HEADER, $lines[$i], $chunkMatch, PREG_UNMATCHED_AS_NULL)) {
-                $fromLinesLeft = isset($chunkMatch['startrange']) ? max(0, (int) $chunkMatch['startrange']) : 1;
-                $toLinesLeft   = isset($chunkMatch['endrange']) ? max(0, (int) $chunkMatch['endrange']) : 1;
+                $fromLinesLeft = $this->parseRange($chunkMatch['startrange']);
+                $toLinesLeft   = $this->parseRange($chunkMatch['endrange']);
 
                 $collected[] = $lines[$i];
 
@@ -122,9 +126,9 @@ final class Parser
             if (preg_match(self::CHUNK_HEADER, $line, $match, PREG_UNMATCHED_AS_NULL)) {
                 $chunk = new Chunk(
                     (int) $match['start'],
-                    isset($match['startrange']) ? max(0, (int) $match['startrange']) : 1,
+                    $this->parseRange($match['startrange']),
                     (int) $match['end'],
-                    isset($match['endrange']) ? max(0, (int) $match['endrange']) : 1,
+                    $this->parseRange($match['endrange']),
                 );
 
                 $chunks[]  = $chunk;
@@ -149,5 +153,17 @@ final class Parser
         }
 
         $diff->setChunks($chunks);
+    }
+
+    /**
+     * The range is optional in a chunk header and defaults to 1 when it is omitted.
+     */
+    private function parseRange(?string $range): int
+    {
+        if ($range === null) {
+            return 1;
+        }
+
+        return max(0, (int) $range);
     }
 }
