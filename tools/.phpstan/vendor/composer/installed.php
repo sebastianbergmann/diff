@@ -82,5 +82,14 @@
             'aliases' => array(),
             'dev_requirement' => true,
         ),
+        'sebastian/phpstan-rules' => array(
+            'pretty_version' => '1.2.0',
+            'version' => '1.2.0.0',
+            'reference' => '349313979f7fed97ad2177a30830898be80ec1f0',
+            'type' => 'phpstan-extension',
+            'install_path' => __DIR__ . '/../sebastian/phpstan-rules',
+            'aliases' => array(),
+            'dev_requirement' => true,
+        ),
     ),
 );

@@ -273,13 +273,23 @@ trait UnifiedDiffAssertTrait
             );
         }
 
+        $fromRange = 1;
+
+        if ($matches[2] !== '') {
+            $fromRange = (int) substr($matches[2], 1);
+        }
+
+        $toRange = 1;
+
+        if ($matches[4] !== '') {
+            $toRange = (int) substr($matches[4], 1);
+        }
+
         return [
             (int) $matches[1],
-            /** @phpstan-ignore empty.notAllowed */
-            empty($matches[2]) ? 1 : (int) substr($matches[2], 1),
+            $fromRange,
             (int) $matches[3],
-            /** @phpstan-ignore empty.notAllowed */
-            empty($matches[4]) ? 1 : (int) substr($matches[4], 1),
+            $toRange,
         ];
     }
 }
