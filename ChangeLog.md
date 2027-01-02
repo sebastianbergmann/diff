@@ -2,6 +2,12 @@
 
 All notable changes are documented in this file using the [Keep a CHANGELOG](http://keepachangelog.com/) principles.
 
+## [10.0.0] - 2027-02-05
+
+### Removed
+
+* This component is no longer supported on PHP 8.4
+
 ## [9.0.2] - 2026-12-20
 
 ### Fixed
@@ -232,6 +238,7 @@ All notable changes are documented in this file using the [Keep a CHANGELOG](htt
 
 * This component is no longer supported on PHP 5.6
 
+[10.0.0]: https://github.com/sebastianbergmann/diff/compare/9.0...main
 [9.0.2]: https://github.com/sebastianbergmann/diff/compare/9.0.1...9.0.2
 [9.0.1]: https://github.com/sebastianbergmann/diff/compare/9.0.0...9.0.1
 [9.0.0]: https://github.com/sebastianbergmann/diff/compare/8.3.0...9.0.0

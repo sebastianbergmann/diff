@@ -18,19 +18,20 @@
         "issues": "https://github.com/sebastianbergmann/diff/issues",
         "security": "https://github.com/sebastianbergmann/diff/security/policy"
     },
+    "minimum-stability": "dev",
     "prefer-stable": true,
     "config": {
         "platform": {
-            "php": "8.4.1"
+            "php": "8.5.12"
         },
         "optimize-autoloader": true,
         "sort-packages": true
     },
     "require": {
-        "php": ">=8.4"
+        "php": ">=8.5.12"
     },
     "require-dev": {
-        "phpunit/phpunit": "^13.5.7",
+        "phpunit/phpunit": "^14.0",
         "symfony/process": "^7.4.28"
     },
     "autoload": {
@@ -45,7 +46,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "9.0-dev"
+            "dev-main": "10.0-dev"
         }
     }
 }
